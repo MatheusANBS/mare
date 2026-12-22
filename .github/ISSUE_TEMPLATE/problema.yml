@@ -1,0 +1,46 @@
+name: Problema
+description: Algo não funciona como deveria.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu?
+      description: Conte também o que você esperava que acontecesse.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como repetir
+      placeholder: |
+        1. Abrir o Maré
+        2. Clicar em…
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão do Maré
+      description: Está no fim da tela Ajustes.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Versão do Windows
+      description: Tecle Win + R e digite winver.
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: Placa de vídeo
+      description: Só para problemas visuais.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Capturas e detalhes
+      description: A tela Processos mostra seus programas. Confira a imagem antes de anexar.

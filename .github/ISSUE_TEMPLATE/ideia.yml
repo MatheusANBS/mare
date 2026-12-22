@@ -1,0 +1,27 @@
+name: Ideia
+description: Sugira uma melhoria ou função nova.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Que situação você quer resolver?
+      description: Comece pelo problema. A solução pode ter mais de um caminho.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Como você imagina isso no Maré?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Como você faz hoje?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Participação
+      options:
+        - label: Posso ajudar a implementar.

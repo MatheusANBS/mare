@@ -1,0 +1,42 @@
+name: Publicar versão
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable --no-self-update && rustup default stable
+      - name: Conferir a versão
+        run: |
+          $expected = $env:GITHUB_REF_NAME.TrimStart('v')
+          foreach ($file in 'Cargo.toml', 'installer/Cargo.toml') {
+            $found = (Select-String $file -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+            if ($found -ne $expected) { throw "$file diz $found, mas a tag é $expected" }
+          }
+      - name: Testes
+        run: cargo test --locked
+      - name: Gerar o instalador
+        run: scripts\gerar-instalador.ps1
+      - name: Criar a versão
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $text = Get-Content CHANGELOG.md -Raw -Encoding utf8
+          $pattern = "(?ms)^## \[$([regex]::Escape($version))\][^\r\n]*\r?\n(.*?)(?=^## \[|^\[|\z)"
+          $match = [regex]::Match($text, $pattern)
+          if (-not $match.Success) { throw "O CHANGELOG não tem a versão $version" }
+          $file = Get-Item "dist\Instalar-Mare-$version.exe"
+          $hash = (Get-FileHash $file).Hash.ToLower()
+          "$hash  $($file.Name)" | Set-Content dist\SHA256SUMS.txt
+          $notes = $match.Groups[1].Value.Trim() + "`n`n**SHA-256** de ``$($file.Name)``:`n`n``````text`n$hash`n``````"
+          $notes | Set-Content notas.md -Encoding utf8
+          gh release create $env:GITHUB_REF_NAME $file.FullName dist\SHA256SUMS.txt LICENCAS-TERCEIROS.md --title "Maré $version" --notes-file notas.md --verify-tag
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
